@@ -10,6 +10,30 @@ import { eliminarPromocion, guardarPromocion, listarPromociones } from '../lib/p
 
 const origin = 'https://hotel-frontera-ocotal.pages.dev';
 
+test('todas las páginas públicas abren reservas sin inicializar el widget', () => {
+  const publicPages = [
+    'es/index.html', 'es/el-hotel.html', 'es/habitaciones.html', 'es/contacto.html',
+    'pages/es/promociones/index.html',
+  ];
+
+  for (const page of publicPages) {
+    const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /__nby_opciones|nearby_rel|\/cdn\/widget\.js/, page);
+    const reservationLinks = [...html.matchAll(/<a\b([^>]*)>(?:\s*<i\b[^>]*><\/i>)?\s*RESERVAR\s*<\/a>/gi)];
+    assert.ok(reservationLinks.length, page);
+    for (const [, attributes] of reservationLinks) assert.match(attributes, /\bhref="\/es\/reservar"/, page);
+  }
+
+  const redirects = readFileSync(new URL('../pages/_redirects', import.meta.url), 'utf8');
+  const bookingRule = redirects.split(/\r?\n/).find((line) => line.startsWith('/es/reservar '));
+  assert.ok(bookingRule);
+  const [, destination, status] = bookingRule.split(' ');
+  const url = new URL(destination);
+  assert.equal(url.origin + url.pathname, 'https://rel.nearbybooking.com/rel/');
+  assert.equal(status, '302');
+  assert.deepEqual(JSON.parse(url.searchParams.get('op')), { cuenta: 74, idioma: 'es', canal: 1 });
+});
+
 test('contacto valida antes de enviar y distingue aceptación de fallo del proveedor', async (t) => {
   const env = {
     TURNSTILE_SECRET: 'test', MAILGUN_API_KEY: 'test', MAILGUN_DOMAIN: 'mail.example.com',

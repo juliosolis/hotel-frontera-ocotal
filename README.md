@@ -1,6 +1,6 @@
 # Hotel Frontera en Cloudflare Pages
 
-Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Las reservas usan el widget NearbyBooking de la cuenta 74. Los archivos PHP quedan fuera del paquete de Pages.
+Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Los enlaces de reserva pasan por `/es/reservar`, que abre el selector de fechas de NearbyBooking para la cuenta 74. Los archivos PHP quedan fuera del paquete de Pages.
 
 ## Desarrollo
 
@@ -23,4 +23,4 @@ Use fecha de compatibilidad `2026-12-08`. Genere los assets y publique con `npm 
 1. Ejecute `node scripts/exportar-promociones.js` mientras esté accesible el sitio actual. Se generan el SQL, las imágenes y el manifiesto en `.wrangler/legacy-import`.
 2. Cargue cada archivo de `imagenes.json` bajo su `key` con `npx wrangler kv key put <key> --namespace-id <id-kv> --remote --path .wrangler/legacy-import/<key>`. Aplique el SQL con `npx wrangler d1 execute hotel-frontera-ocotal --remote --file .wrangler/legacy-import/promociones.sql` o desde la consola de D1.
 3. Use ese SQL únicamente para el ensayo o el corte inicial. Reemplaza las promociones de destino. En el corte, pause la edición en el hosting anterior y actualice la exportación antes de entregar el panel de Pages.
-4. Compare `/api/promociones` con la exportación y verifique las fotos, los permisos de edición, la entrega de correo y el widget de reservas. Si necesita volver a habilitar el panel anterior después del corte, concilie primero los cambios ya guardados en D1 y KV.
+4. Compare `/api/promociones` con la exportación y verifique las fotos, los permisos de edición, la entrega de correo y el selector de reservas. Si necesita volver a habilitar el panel anterior después del corte, concilie primero los cambios ya guardados en D1 y KV.
