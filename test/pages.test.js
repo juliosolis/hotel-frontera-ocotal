@@ -101,9 +101,10 @@ test('contacto valida antes de enviar y distingue aceptación de fallo del prove
 
   let hostname = 'elsewhere.example';
   let mailStatus = 200;
+  let destination = 'hotelfronterasa@yahoo.com';
   const network = t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url.includes('siteverify')) return Response.json({ success: true, hostname, action: 'contacto' });
-    assert.equal(options.body.get('to'), 'hotelfronterasa@yahoo.com');
+    assert.equal(options.body.get('to'), destination);
     assert.equal(options.body.get('h:Reply-To'), 'test@example.com');
     return new Response(null, { status: mailStatus });
   });
@@ -112,6 +113,9 @@ test('contacto valida antes de enviar y distingue aceptación de fallo del prove
   assert.equal((await submit()).status, 422);
   assert.equal(network.mock.callCount(), 1);
   hostname = new URL(origin).hostname;
+  assert.equal((await submit()).status, 200);
+  env.CONTACT_RECIPIENT = 'demo@example.com';
+  destination = 'demo@example.com';
   assert.equal((await submit()).status, 200);
   mailStatus = 503;
   assert.equal((await submit()).status, 502);

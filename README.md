@@ -15,6 +15,7 @@ Con Node.js 24, ejecute `npm ci`, `npm test` y `npm run build`. `npm run dev` in
 | `ADMIN_AUTH` | Secreto cifrado de Pages con un JSON que contiene `key` y `proof`. Usar una clave aleatoria de 32 bytes en hexadecimal y una contraseña aleatoria de 32 bytes en base64url. `proof` es el HMAC-SHA-256 en hexadecimal de `password:` seguido de la contraseña, usando la clave en bytes. |
 | `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | Claves del widget habilitado en el hostname del sitio. Guardar el secreto como variable cifrada. |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` y `MAILGUN_REGION` | Clave de envío cifrada, dominio verificado, remitente autorizado y región US o EU. |
+| `CONTACT_RECIPIENT` | Destinatario opcional por entorno. Para una prueba, use un buzón autorizado y quite la variable al terminar para devolver los mensajes al correo del hotel. |
 
 El acceso del personal está en `/admin/promociones/`. Use una contraseña generada para cada entorno, compártala solo con los editores y manténgala fuera del repositorio. Al rotar `ADMIN_AUTH` con una clave nueva, las sesiones anteriores dejan de ser válidas.
 

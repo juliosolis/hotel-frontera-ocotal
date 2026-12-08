@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
 
     const mail = new FormData();
     mail.set('from', MAILGUN_FROM);
-    mail.set('to', recipient);
+    mail.set('to', env.CONTACT_RECIPIENT?.trim() || recipient);
     mail.set('h:Reply-To', fields.email);
     mail.set('subject', `Contacto Web: ${fields.asunto}`);
     mail.set('text', `De: ${fields.nombre}\nCorreo: ${fields.email}\n\n${fields.mensaje}`);
