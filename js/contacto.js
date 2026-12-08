@@ -22,9 +22,7 @@ async function startVerification() {
     script.onerror = reject;
     document.head.append(script);
   });
-  turnstile.ready(() => {
-    widget = turnstile.render('#verificacion-contacto', { sitekey: siteKey, action: 'contacto' });
-  });
+  widget = turnstile.render('#verificacion-contacto', { sitekey: siteKey, action: 'contacto' });
 }
 
 startVerification().catch(() => {
