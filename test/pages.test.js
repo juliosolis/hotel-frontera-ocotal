@@ -70,6 +70,10 @@ test('todas las páginas públicas cargan el widget protegido y conservan el enl
     const reservationLinks = [...html.matchAll(/<a\b([^>]*)>(?:\s*<i\b[^>]*><\/i>)?\s*RESERVAR\s*<\/a>/gi)];
     assert.ok(reservationLinks.length, page);
     for (const [, attributes] of reservationLinks) assert.match(attributes, /\bhref="\/es\/reservar"/, page);
+    if (page === 'pages/es/promociones/index.html') {
+      assert.equal(reservationLinks.length, 1);
+      assert.match(html, /<template id="plantilla-promocion">[\s\S]*?<\/h2>[\s\S]*?<footer class="promotion-footer">\s*<p class="promotion-price"><\/p>\s*<a class="promotion-booking" href="\/es\/reservar">Reservar<\/a>/);
+    }
   }
 
   const redirects = readFileSync(new URL('../pages/_redirects', import.meta.url), 'utf8');

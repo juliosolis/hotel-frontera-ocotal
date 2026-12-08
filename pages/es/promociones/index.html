@@ -5,7 +5,7 @@
 <title>Promociones | Hotel Frontera en Ocotal Nicaragua</title>
 <meta name="description" content="Consulte las promociones vigentes de Hotel Frontera en Ocotal, Nueva Segovia.">
 <link rel="canonical" href="https://hotelfronteraocotal.com/es/promociones/">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="icon" type="image/png" href="/img/favicon.png">
     <!-- CSS FILES -->
     <link rel="stylesheet" href="/css/bootstrap.min.css">
@@ -22,6 +22,7 @@
         gtag('config', 'UA-151434276-1');
     </script>
     <link rel="stylesheet" href="/css/lightbox.css">
+    <link rel="stylesheet" href="/css/promociones.css">
 </head>
 <body>
 
@@ -72,18 +73,22 @@
         <h1>PROMOCIONES</h1>
     </div>
     <div class="content">
-        <main class="container">
-            <div class="button-style-1 margint20 marginb20">
-                <a href="/es/reservar"><i class="fa fa-calendar" aria-hidden="true"></i>RESERVAR</a>
-            </div>
-            <p id="estado-promociones" class="margint20" role="status">Cargando promociones…</p>
-            <div id="promociones" class="row margint20"></div>
+        <main class="container promotions-page">
+            <p id="estado-promociones" class="promotions-status" role="status">Cargando promociones…</p>
+            <div id="promociones" class="promotions-list"></div>
             <template id="plantilla-promocion">
-                <article class="col-sm-6 col-lg-4 marginb40">
-                    <h2 class="titulo h4"></h2>
-                    <a class="imagen" data-lightbox="promociones"><img class="img-responsive" loading="lazy" alt=""></a>
-                    <p class="desc"></p>
-                    <p class="precio h5"></p>
+                <article class="promotion-offer">
+                    <div class="promotion-feature">
+                        <a class="promotion-photo" data-lightbox="promociones"><img loading="lazy" alt=""></a>
+                        <div class="promotion-copy">
+                            <h2 class="promotion-title"></h2>
+                            <p class="promotion-description"></p>
+                        </div>
+                    </div>
+                    <footer class="promotion-footer">
+                        <p class="promotion-price"></p>
+                        <a class="promotion-booking" href="/es/reservar">Reservar</a>
+                    </footer>
                 </article>
             </template>
         </main>

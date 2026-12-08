@@ -14,12 +14,19 @@ if (list && template) {
     status.textContent = promotions.length ? '' : 'Actualmente no hay promociones publicadas.';
     for (const promotion of promotions) {
       const card = template.content.cloneNode(true);
-      card.querySelector('.titulo').textContent = promotion.titulo;
-      card.querySelector('.desc').textContent = promotion.descripcion;
-      card.querySelector('.precio').textContent = '$ ' + Number(promotion.precio).toFixed(2);
-      card.querySelector('.imagen').href = promotion.img;
-      card.querySelector('img').src = promotion.img;
-      card.querySelector('img').alt = promotion.titulo;
+      card.querySelector('.promotion-title').textContent = promotion.titulo;
+      card.querySelector('.promotion-description').textContent = promotion.descripcion;
+      card.querySelector('.promotion-price').textContent = '$ ' + Number(promotion.precio).toFixed(2);
+      card.querySelector('.promotion-booking').setAttribute('aria-label', 'Reservar: ' + promotion.titulo);
+      const photo = card.querySelector('.promotion-photo');
+      if (promotion.img && promotion.img !== '/img/logo@2x.png') {
+        photo.href = promotion.img;
+        photo.setAttribute('aria-label', 'Ampliar foto de ' + promotion.titulo);
+        photo.firstElementChild.src = promotion.img;
+        photo.firstElementChild.alt = promotion.titulo;
+      } else {
+        photo.remove();
+      }
       list.append(card);
     }
   } catch {
