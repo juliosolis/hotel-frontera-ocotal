@@ -1,0 +1,126 @@
+import { obtenerPromociones } from './promociones.js';
+
+const form = document.querySelector('form');
+const heading = document.querySelector('#titulo-formulario');
+const cancel = document.querySelector('#cancelar-edicion');
+const button = form.querySelector('[type=submit]');
+const status = document.querySelector('#estado-formulario');
+const list = document.querySelector('#lista-admin-promociones');
+const listStatus = document.querySelector('#estado-listado');
+let editing = null;
+
+function showStatus(message, failure = false) {
+  status.className = failure ? 'text-danger' : 'text-success';
+  status.textContent = message;
+  if (failure) status.focus();
+}
+
+function resetForm() {
+  form.reset();
+  editing = null;
+  heading.textContent = 'Nueva promoción';
+  cancel.hidden = true;
+}
+
+function edit(promotion) {
+  form.reset();
+  editing = promotion.id;
+  heading.textContent = 'Editar promoción';
+  for (const field of ['titulo', 'precio', 'descripcion']) {
+    form.elements.namedItem(field).value = promotion[field];
+  }
+  cancel.hidden = false;
+  status.textContent = '';
+  heading.focus();
+}
+
+function action(label, className, handler) {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = className;
+  control.textContent = label;
+  control.addEventListener('click', handler);
+  return control;
+}
+
+async function refresh() {
+  let promotions;
+  try {
+    promotions = await obtenerPromociones();
+  } catch {
+    listStatus.textContent = 'No fue posible actualizar el listado. Recargue la página.';
+    return;
+  }
+
+  list.replaceChildren();
+  listStatus.textContent = promotions.length ? '' : 'Actualmente no hay promociones publicadas.';
+  for (const promotion of promotions) {
+    const item = document.createElement('li');
+    item.className = 'list-group-item';
+    const label = document.createElement('p');
+    label.textContent = promotion.titulo + ' · $ ' + Number(promotion.precio).toFixed(2);
+    const controls = document.createElement('div');
+    controls.className = 'promotion-actions';
+    controls.append(
+      action('Editar', 'btn btn-default', () => edit(promotion)),
+      action('Eliminar', 'btn btn-danger', (event) => remove(promotion, event.currentTarget)),
+    );
+    item.append(label, controls);
+    list.append(item);
+  }
+}
+
+async function mutate(method, id, body) {
+  const path = id === null ? form.action : form.action + '/' + id;
+  const response = await fetch(path, { method, body, redirect: 'error' });
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Su sesión no tiene acceso. Vuelva a abrir el panel e inicie sesión.');
+  }
+  const result = await response.json();
+  if (!response.ok || !result.success) throw new Error(result.msg || 'No fue posible aplicar el cambio.');
+  return result.msg;
+}
+
+async function remove(promotion, control) {
+  if (!confirm('¿Eliminar «' + promotion.titulo + '»?')) return;
+  control.disabled = true;
+  try {
+    const message = await mutate('DELETE', promotion.id);
+    if (editing === promotion.id) resetForm();
+    showStatus(message);
+    await refresh();
+    document.querySelector('#estado-formulario').focus();
+  } catch (error) {
+    showStatus(error instanceof TypeError ? 'No fue posible eliminar la promoción. Intente de nuevo.' : error.message, true);
+  } finally {
+    control.disabled = false;
+  }
+}
+
+cancel.addEventListener('click', () => {
+  resetForm();
+  status.textContent = '';
+  heading.focus();
+});
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const id = editing;
+  const body = new FormData(form);
+  button.disabled = true;
+  cancel.disabled = true;
+  list.inert = true;
+  try {
+    showStatus(await mutate(id === null ? 'POST' : 'PATCH', id, body));
+    resetForm();
+    await refresh();
+  } catch (error) {
+    showStatus(error instanceof TypeError ? 'No fue posible guardar la promoción. Intente de nuevo.' : error.message, true);
+  } finally {
+    button.disabled = false;
+    cancel.disabled = false;
+    list.inert = false;
+  }
+});
+
+await refresh();

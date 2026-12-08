@@ -60,55 +60,11 @@ var Tabs = function(){
         $(this).parent('.about-destination-box').addClass('active-tab');
     });
 }
-/*
-var luxenContactForm = function(){
-  $(function(){
-  $('#ajax-contact-form').submit(function(e){
-  e.preventDefault();
-    jQuery.ajax({
-    type: 'POST',
-    url: 'mail.php',
-    data: $('#ajax-contact-form').serialize(),
-    error:function(){ $('.contact-form').html("Error!"); }, //Hata veri
-    success: function(veri) { $('.contact-form').html(veri);} //Başarılı
-    });
-  });
-  });
-}
-*/
-
-var AjaxReservation = function(){
-    $('#res-submit').click(function(e){
-        e.preventDefault();
-        jQuery.ajax({
-          type: 'POST',
-          url: 'reservation.php?reservationstep=one',
-          data: $('#ajax-reservation-form').serialize(),
-          error:function(){ $('.reserve-form-area').html("Error!"); },
-          success: function(content) { $('.reserve-form-area').html(content);},
-          complete: function(){
-            $('#res-send').click(function(e){
-                e.preventDefault();
-                jQuery.ajax({
-                  type: 'POST',
-                  url: 'reservation.php?reservationstep=two',
-                  data: $('#ajax-reservation-send').serialize(),
-                  error:function(){ $('.reserve-form-area').html("Error!"); },
-                  success: function(content) { $('.reserve-form-area').html(content);}
-                });
-            });
-          }
-        });
-    });
-}
-
 $(document).ready(function() {
 
 BreadcrumbFullScreen();
 Tabs();
 Parallax();
-//luxenContactForm();
-AjaxReservation();
 
 /* Mobile Menu */
 $('.navigate').slicknav();

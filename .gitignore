@@ -2,3 +2,8 @@
 /vendor
 /settings.php
 /AGENTS.md
+/node_modules/
+/.pages-assets/
+/.wrangler/
+/.dev.vars
+/.dev.vars.*

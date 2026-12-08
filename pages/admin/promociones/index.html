@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrar promociones | Hotel Frontera</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/admin-promociones.css">
+  <script type="module" src="/js/admin-promociones.js"></script>
+</head>
+<body>
+  <main class="container">
+    <h1>Administrar promociones</h1>
+    <p><a href="/es/promociones/" target="_blank" rel="noopener">Ver promociones publicadas</a></p>
+    <div class="row">
+      <section class="col-md-6">
+        <h2 id="titulo-formulario" tabindex="-1">Nueva promoción</h2>
+        <form action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
+          <div class="form-group">
+            <label for="titulo">Título (obligatorio)</label>
+            <input class="form-control" id="titulo" name="titulo" maxlength="160" required>
+          </div>
+          <div class="form-group">
+            <label for="precio">Precio en $ (obligatorio)</label>
+            <input class="form-control" id="precio" name="precio" inputmode="decimal" required>
+          </div>
+          <div class="form-group">
+            <label for="descripcion">Descripción (obligatoria)</label>
+            <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="4000" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="imagen">Imagen (opcional)</label>
+            <input id="imagen" name="imagen" type="file" accept="image/jpeg,image/png" aria-describedby="ayuda-imagen">
+            <p id="ayuda-imagen" class="help-block">JPG o PNG horizontal, hasta 5 MiB. Para conservar la imagen, deje el campo vacío.</p>
+          </div>
+          <p id="estado-formulario" role="status" tabindex="-1"></p>
+          <button class="btn btn-primary" type="submit">Guardar promoción</button>
+          <button class="btn btn-default" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+        </form>
+      </section>
+      <section class="col-md-6">
+        <h2>Promociones publicadas</h2>
+        <p id="estado-listado" role="status">Cargando promociones…</p>
+        <ul class="list-group" id="lista-admin-promociones"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

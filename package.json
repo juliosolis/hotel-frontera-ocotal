@@ -1,0 +1,18 @@
+{
+  "name": "hotel-frontera-ocotal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-pages.js",
+    "dev": "wrangler pages dev .pages-assets --d1 DB --kv IMAGES --compatibility-date 2026-12-08",
+    "deploy": "wrangler pages deploy .pages-assets --project-name hotel-frontera-ocotal --branch main",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "image-size": "2.3.0",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

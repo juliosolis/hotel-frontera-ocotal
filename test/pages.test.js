@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { onRequestPost as enviarContacto } from '../functions/api/contacto.js';
+import { onRequest } from '../functions/admin/_middleware.js';
+import { onRequestGet as verImagen } from '../functions/media/promociones/[key].js';
+import { eliminarPromocion, guardarPromocion, listarPromociones } from '../lib/promociones.js';
+
+const origin = 'https://hotel-frontera-ocotal.pages.dev';
+
+test('contacto valida antes de enviar y distingue aceptación de fallo del proveedor', async (t) => {
+  const env = {
+    TURNSTILE_SECRET: 'test', MAILGUN_API_KEY: 'test', MAILGUN_DOMAIN: 'mail.example.com',
+    MAILGUN_FROM: 'Hotel Frontera <web@mail.example.com>',
+  };
+  function submit(overrides = {}) {
+    const body = new URLSearchParams({
+      nombre: 'Prueba', email: 'test@example.com', asunto: 'Consulta', mensaje: 'Mensaje de prueba',
+      'cf-turnstile-response': 'token', ...overrides,
+    });
+    return enviarContacto({ request: new Request(origin + '/api/contacto', { method: 'POST', body }), env });
+  }
+
+  let hostname = 'elsewhere.example';
+  let mailStatus = 200;
+  const network = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.includes('siteverify')) return Response.json({ success: true, hostname, action: 'contacto' });
+    assert.equal(options.body.get('to'), 'hotelfronterasa@yahoo.com');
+    assert.equal(options.body.get('h:Reply-To'), 'test@example.com');
+    return new Response(null, { status: mailStatus });
+  });
+  assert.equal((await submit({ email: 'invalid' })).status, 422);
+  assert.equal(network.mock.callCount(), 0);
+  assert.equal((await submit()).status, 422);
+  assert.equal(network.mock.callCount(), 1);
+  hostname = new URL(origin).hostname;
+  assert.equal((await submit()).status, 200);
+  mailStatus = 503;
+  assert.equal((await submit()).status, 502);
+});
+
+test('promociones publican y sustituyen imágenes sin perder datos por una carga inválida', async () => {
+  const database = new DatabaseSync(':memory:');
+  database.exec(readFileSync(new URL('../migrations/0001_promociones.sql', import.meta.url), 'utf8'));
+  const files = new Map();
+  const env = {
+    DB: {
+      prepare(sql) {
+        const statement = database.prepare(sql);
+        let args = [];
+        return {
+          bind(...values) { args = values; return this; },
+          first() { return statement.get(...args) ?? null; },
+          all() { return { results: statement.all(...args) }; },
+          run() { return { meta: statement.run(...args) }; },
+        };
+      },
+    },
+    IMAGES: {
+      put(key, bytes) { assert.ok(bytes instanceof ArrayBuffer); files.set(key, bytes); },
+      get(key, type) {
+        assert.equal(type, 'stream');
+        return files.has(key) ? new Response(files.get(key)).body : null;
+      },
+      delete(key) { files.delete(key); },
+    },
+  };
+
+  const image = new File([readFileSync(new URL('../img/favicon.png', import.meta.url))], 'photo.png');
+  function save(id, title, file) {
+    const body = new FormData();
+    body.set('titulo', title);
+    body.set('precio', '9.50');
+    body.set('descripcion', 'Descripción de prueba');
+    if (file) body.set('imagen', file);
+    return guardarPromocion({ env, request: new Request(origin, { method: 'POST', body }) }, id);
+  }
+  async function list() {
+    return (await (await listarPromociones({ env })).json()).promociones;
+  }
+
+  assert.equal((await save(null, 'Nueva')).status, 201);
+  let [created] = await list();
+  assert.equal(created.img, '/img/logo@2x.png');
+  assert.equal((await save(created.id, 'Con foto', image)).status, 200);
+  [created] = await list();
+  const originalKey = created.img.split('/').at(-1);
+  const response = await verImagen({ env, params: { key: originalKey } });
+  assert.equal(response.headers.get('Content-Type'), 'image/png');
+  assert.deepEqual(await response.arrayBuffer(), await image.arrayBuffer());
+  assert.equal(files.size, 1);
+  const storedImage = files.get(originalKey);
+  files.delete(originalKey);
+  const pendingImage = await verImagen({ env, params: { key: originalKey } });
+  assert.equal(pendingImage.status, 503);
+  assert.equal(pendingImage.headers.get('Cache-Control'), 'no-store');
+  files.set(originalKey, storedImage);
+
+  assert.equal((await save(created.id, 'Cambios inválidos', new File(['not an image'], 'fake.png'))).status, 422);
+  assert.deepEqual(await list(), [created]);
+  assert.equal((await save(created.id, 'Editada')).status, 200);
+  assert.equal((await list())[0].img, created.img);
+  assert.equal((await save(created.id, 'Foto nueva', image)).status, 200);
+  assert.equal(files.has(originalKey), false);
+  assert.equal(files.size, 1);
+  assert.equal((await eliminarPromocion({ env }, created.id)).status, 200);
+  assert.equal(files.size, 0);
+  assert.deepEqual(await list(), []);
+  database.close();
+});
+
+test('el panel exige una sesión válida y el mismo origen para cambios', async (t) => {
+  const env = { ACCESS_ISSUER: 'https://hotel-test.cloudflareaccess.com', ACCESS_AUD: 'test-audience' };
+  const { privateKey, publicKey } = await generateKeyPair('RS256');
+  const key = { ...await exportJWK(publicKey), kid: 'test', alg: 'RS256' };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ keys: [key] }));
+  const token = await new SignJWT({ email: 'editor@example.com' })
+    .setProtectedHeader({ alg: 'RS256', kid: 'test' }).setExpirationTime('5m')
+    .setIssuer(env.ACCESS_ISSUER).setAudience(env.ACCESS_AUD).sign(privateKey);
+
+  function request(method, headers = {}) {
+    return onRequest({
+      request: new Request(origin + '/admin/promociones/', { method, headers }),
+      env,
+      next: () => new Response('Panel'),
+    });
+  }
+  assert.equal((await request('GET')).status, 401);
+  assert.equal((await request('GET', { 'Cf-Access-Jwt-Assertion': 'invalid' })).status, 401);
+  const headers = { 'Cf-Access-Jwt-Assertion': token };
+  assert.equal((await request('PATCH', { ...headers, Origin: 'https://elsewhere.example' })).status, 403);
+  const response = await request('PATCH', { ...headers, Origin: origin });
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'Panel');
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+});
