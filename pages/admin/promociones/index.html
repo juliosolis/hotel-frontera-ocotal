@@ -13,10 +13,13 @@
   <main class="container">
     <h1>Administrar promociones</h1>
     <p><a href="/es/promociones/" target="_blank" rel="noopener">Ver promociones publicadas</a></p>
+    <form action="/admin/salir" method="post">
+      <button class="btn btn-default" type="submit">Cerrar sesión</button>
+    </form>
     <div class="row">
       <section class="col-md-6">
         <h2 id="titulo-formulario" tabindex="-1">Nueva promoción</h2>
-        <form action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
+        <form id="form-promocion" action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
           <div class="form-group">
             <label for="titulo">Título (obligatorio)</label>
             <input class="form-control" id="titulo" name="titulo" maxlength="160" required>

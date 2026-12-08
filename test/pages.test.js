@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { onRequestPost as enviarContacto } from '../functions/api/contacto.js';
 import { onRequest } from '../functions/admin/_middleware.js';
+import { onRequestGet as verAcceso, onRequestPost as iniciarSesion } from '../functions/admin/acceso.js';
+import { onRequestPost as cerrarSesion } from '../functions/admin/salir.js';
 import { onRequestGet as verImagen } from '../functions/media/promociones/[key].js';
 import { eliminarPromocion, guardarPromocion, listarPromociones } from '../lib/promociones.js';
 
@@ -183,28 +185,49 @@ test('promociones publican y sustituyen imágenes sin perder datos por una carga
   database.close();
 });
 
-test('el panel exige una sesión válida y el mismo origen para cambios', async (t) => {
-  const env = { ACCESS_ISSUER: 'https://hotel-test.cloudflareaccess.com', ACCESS_AUD: 'test-audience' };
-  const { privateKey, publicKey } = await generateKeyPair('RS256');
-  const key = { ...await exportJWK(publicKey), kid: 'test', alg: 'RS256' };
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ keys: [key] }));
-  const token = await new SignJWT({ email: 'editor@example.com' })
-    .setProtectedHeader({ alg: 'RS256', kid: 'test' }).setExpirationTime('5m')
-    .setIssuer(env.ACCESS_ISSUER).setAudience(env.ACCESS_AUD).sign(privateKey);
+test('el panel permite iniciar y cerrar sesión y protege las escrituras', async (t) => {
+  const password = 'A'.repeat(43);
+  const key = Buffer.alloc(32, 7);
+  const proof = createHmac('sha256', key).update('password:' + password).digest('hex');
+  const env = { ADMIN_AUTH: JSON.stringify({ key: key.toString('hex'), proof }) };
+  const writePath = '/admin/api/promociones/1';
 
-  function request(method, headers = {}) {
-    return onRequest({
-      request: new Request(origin + '/admin/promociones/', { method, headers }),
-      env,
-      next: () => new Response('Panel'),
-    });
+  function request(path, options, handler = () => new Response('Panel')) {
+    const context = { request: new Request(origin + path, options), env, data: {} };
+    return onRequest({ ...context, next: () => handler(context) });
   }
-  assert.equal((await request('GET')).status, 401);
-  assert.equal((await request('GET', { 'Cf-Access-Jwt-Assertion': 'invalid' })).status, 401);
-  const headers = { 'Cf-Access-Jwt-Assertion': token };
-  assert.equal((await request('PATCH', { ...headers, Origin: 'https://elsewhere.example' })).status, 403);
-  const response = await request('PATCH', { ...headers, Origin: origin });
+
+  const panel = await request('/admin/promociones/');
+  assert.equal(panel.status, 303);
+  assert.equal(panel.headers.get('Location'), '/admin/acceso');
+  assert.equal((await request('/admin/acceso', undefined, verAcceso)).status, 200);
+  assert.equal((await request(writePath, { method: 'PATCH', headers: { Origin: origin } })).status, 401);
+
+  function login(value, requestOrigin = origin) {
+    return request('/admin/acceso', {
+      method: 'POST', headers: { Origin: requestOrigin }, body: new URLSearchParams({ password: value }),
+    }, iniciarSesion);
+  }
+  assert.equal((await login('B'.repeat(43))).status, 401);
+  assert.equal((await login(password, 'https://elsewhere.example')).status, 403);
+  const loggedIn = await login(password);
+  assert.equal(loggedIn.status, 303);
+  const sessionCookie = loggedIn.headers.get('Set-Cookie');
+  assert.match(sessionCookie, /^__Host-hotel-admin=/);
+  assert.match(sessionCookie, /Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Strict$/);
+  const cookie = sessionCookie.split(';')[0];
+  const forged = cookie.slice(0, -1) + (cookie.endsWith('0') ? '1' : '0');
+  assert.equal((await request(writePath, { method: 'PATCH', headers: { Cookie: forged, Origin: origin } })).status, 401);
+  assert.equal((await request(writePath, { method: 'PATCH', headers: { Cookie: cookie, Origin: 'https://elsewhere.example' } })).status, 403);
+  const response = await request(writePath, { method: 'PATCH', headers: { Cookie: cookie, Origin: origin } });
   assert.equal(response.status, 200);
   assert.equal(await response.text(), 'Panel');
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+
+  const loggedOut = await request('/admin/salir', { method: 'POST', headers: { Cookie: cookie, Origin: origin } }, cerrarSesion);
+  assert.equal(loggedOut.status, 303);
+  assert.match(loggedOut.headers.get('Set-Cookie'), /^__Host-hotel-admin=; Path=\/; Max-Age=0;/);
+
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 9 * 60 * 60 * 1000 });
+  assert.equal((await request(writePath, { method: 'PATCH', headers: { Cookie: cookie, Origin: origin } })).status, 401);
 });

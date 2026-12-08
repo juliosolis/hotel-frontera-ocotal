@@ -2,6 +2,14 @@ main {
   padding-block: 1.5rem 3rem;
 }
 
+.admin-login {
+  max-width: 28em;
+}
+
+#cancelar-edicion[hidden] {
+  display: none;
+}
+
 .form-control {
   border-color: #767676;
   font-size: 16px;

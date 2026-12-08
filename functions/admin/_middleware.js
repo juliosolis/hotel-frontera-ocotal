@@ -1,40 +1,31 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { adminConfig, validSession } from '../../lib/admin-auth.js';
 
-let issuer;
-let keys;
+const adminHeaders = {
+  'Cache-Control': 'private, no-store',
+  'X-Robots-Tag': 'noindex',
+  'X-Frame-Options': 'DENY',
+};
 
-export async function onRequest({ request, env, next }) {
-  const { ACCESS_ISSUER, ACCESS_AUD } = env;
-  const token = request.headers.get('Cf-Access-Jwt-Assertion');
-  const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' };
-  if (!ACCESS_ISSUER || !ACCESS_AUD) return new Response('Administración no disponible.', { status: 503, headers });
-  if (!token) return new Response('Acceso requerido.', { status: 401, headers });
+export async function onRequest({ request, env, data, next }) {
+  const config = adminConfig(env);
+  if (!config) return new Response('Administración no disponible.', { status: 503, headers: adminHeaders });
 
-  try {
-    if (issuer !== ACCESS_ISSUER) {
-      keys = createRemoteJWKSet(new URL('/cdn-cgi/access/certs', ACCESS_ISSUER));
-      issuer = ACCESS_ISSUER;
+  const { origin, pathname } = new URL(request.url);
+  if (!['GET', 'HEAD'].includes(request.method) && request.headers.get('Origin') !== origin) {
+    return new Response('Solicitud no autorizada.', { status: 403, headers: adminHeaders });
+  }
+
+  const isLogin = pathname === '/admin/acceso' || pathname === '/admin/acceso/';
+  if (!isLogin && !(await validSession(config, request))) {
+    if (pathname.startsWith('/admin/api/')) {
+      return new Response('Acceso requerido.', { status: 401, headers: adminHeaders });
     }
-    const { payload } = await jwtVerify(token, keys, {
-      issuer: ACCESS_ISSUER,
-      audience: ACCESS_AUD,
-      algorithms: ['RS256'],
-      requiredClaims: ['exp', 'email'],
-    });
-    if (typeof payload.email !== 'string' || !payload.email) throw new Error('Missing user identity');
-  } catch {
-    return new Response('Acceso requerido.', { status: 401, headers });
+    return new Response(null, { status: 303, headers: { ...adminHeaders, Location: '/admin/acceso' } });
   }
 
-  if (!['GET', 'HEAD'].includes(request.method) &&
-      request.headers.get('Origin') !== new URL(request.url).origin) {
-    return new Response('Solicitud no autorizada.', { status: 403, headers });
-  }
-
+  data.adminAuth = config;
   const result = await next();
   const response = new Response(result.body, result);
-  response.headers.set('Cache-Control', headers['Cache-Control']);
-  response.headers.set('X-Robots-Tag', headers['X-Robots-Tag']);
-  response.headers.set('X-Frame-Options', 'DENY');
+  for (const [name, value] of Object.entries(adminHeaders)) response.headers.set(name, value);
   return response;
 }

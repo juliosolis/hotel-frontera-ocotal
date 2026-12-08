@@ -1,6 +1,6 @@
 import { obtenerPromociones } from './promociones.js';
 
-const form = document.querySelector('form');
+const form = document.querySelector('#form-promocion');
 const heading = document.querySelector('#titulo-formulario');
 const cancel = document.querySelector('#cancelar-edicion');
 const button = form.querySelector('[type=submit]');

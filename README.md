@@ -12,11 +12,13 @@ Con Node.js 24, ejecute `npm ci`, `npm test` y `npm run build`. `npm run dev` in
 | --- | --- |
 | `DB` | Binding a D1. En una base nueva, aplicar `migrations/0001_promociones.sql`. |
 | `IMAGES` | Binding al espacio de nombres Workers KV de fotos de promociones. Use un espacio de nombres separado para Preview. |
-| `ACCESS_ISSUER` y `ACCESS_AUD` | URL HTTPS del equipo Cloudflare Access sin barra final y audiencia de la aplicación. Proteger `/admin/*` y limitar el acceso a los editores autorizados. |
+| `ADMIN_AUTH` | Secreto cifrado de Pages con un JSON que contiene `key` y `proof`. Usar una clave aleatoria de 32 bytes en hexadecimal y una contraseña aleatoria de 32 bytes en base64url. `proof` es el HMAC-SHA-256 en hexadecimal de `password:` seguido de la contraseña, usando la clave en bytes. |
 | `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | Claves del widget habilitado en el hostname del sitio. Guardar el secreto como variable cifrada. |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` y `MAILGUN_REGION` | Clave de envío cifrada, dominio verificado, remitente autorizado y región US o EU. |
 
-Use fecha de compatibilidad `2026-12-08`. Genere los assets y publique con `npm run deploy`. Para ensayar con recursos separados, configure los bindings de Preview y despliegue con `npx wrangler pages deploy .pages-assets --project-name hotel-frontera-ocotal --branch qa`. Access y Turnstile deben reconocer el hostname donde se prueben.
+El acceso del personal está en `/admin/promociones/`. Use una contraseña generada para cada entorno, compártala solo con los editores y manténgala fuera del repositorio. Al rotar `ADMIN_AUTH` con una clave nueva, las sesiones anteriores dejan de ser válidas.
+
+Use fecha de compatibilidad `2026-12-08`. Genere los assets y publique con `npm run deploy`. Para ensayar con recursos separados, configure los bindings de Preview y despliegue con `npx wrangler pages deploy .pages-assets --project-name hotel-frontera-ocotal --branch qa`. Turnstile debe reconocer el hostname donde se pruebe.
 
 ## Importación y corte
 
