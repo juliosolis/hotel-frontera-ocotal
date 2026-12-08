@@ -11,6 +11,17 @@ import { eliminarPromocion, guardarPromocion, listarPromociones } from '../lib/p
 
 const origin = 'https://hotel-frontera-ocotal.pages.dev';
 
+test('el visor de promociones publica las imágenes que usa para sus controles', () => {
+  const stylesheet = readFileSync(new URL('../css/lightbox.css', import.meta.url), 'utf8');
+  const assets = [...stylesheet.matchAll(/url\(\.\.\/images\/([\w.-]+)\)/g)];
+  assert.equal(assets.length, 4);
+  for (const [, filename] of assets) {
+    const file = readFileSync(new URL('../pages/images/' + filename, import.meta.url));
+    const signature = filename.endsWith('.gif') ? '474946' : '89504e470d0a1a0a';
+    assert.ok(file.toString('hex').startsWith(signature), filename);
+  }
+});
+
 test('el widget se muestra al iniciar bien y el error del proveedor se descarta', () => {
   const script = readFileSync(new URL('../js/reservas.js', import.meta.url), 'utf8');
   for (const ready of [true, false]) {
