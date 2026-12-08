@@ -34,7 +34,7 @@ html {
 }
 
 .admin-page h2 {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1rem;
   font-size: 1.45rem;
 }
 
@@ -89,19 +89,25 @@ html {
   flex-direction: column;
 }
 
-.admin-toolbar,
-.admin-footer {
-  padding: 0.8rem var(--admin-gutter);
-}
-
 .admin-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  border-bottom: 1px solid var(--admin-border);
-  background: var(--admin-paper);
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1rem, 2vw, 1.75rem);
+}
+
+.admin-toolbar h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.75rem);
+  text-wrap: balance;
+}
+
+.admin-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
 }
 
 .admin-main {
@@ -128,6 +134,7 @@ html {
 
 .admin-footer {
   margin-top: auto;
+  padding: 0.8rem var(--admin-gutter);
   border-top: 1px solid var(--admin-border);
   color: var(--admin-muted);
   font-size: 0.875rem;
@@ -156,6 +163,10 @@ html {
   font-size: 0.875rem;
 }
 
+.admin-required {
+  color: var(--admin-accent-dark);
+}
+
 .admin-page .help-block,
 .admin-list-status,
 .promotion-description {
@@ -169,6 +180,7 @@ html {
   border-radius: 0.5rem;
   box-shadow: none;
   color: var(--admin-ink);
+  caret-color: var(--admin-accent-dark);
   font-size: 1rem;
 }
 
@@ -181,8 +193,19 @@ html {
   resize: vertical;
 }
 
-.admin-price-input {
-  max-width: 11rem;
+.admin-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+}
+
+.admin-form-row .form-group {
+  min-width: 0;
+  flex: 3 1 11rem;
+}
+
+.admin-form-row .admin-price-field {
+  flex: 1 1 6.5rem;
 }
 
 .admin-file {
@@ -206,6 +229,11 @@ html {
   cursor: pointer;
 }
 
+.admin-file::file-selector-button:hover,
+.admin-file::file-selector-button:active {
+  background: #e2d9cc;
+}
+
 .admin-page .btn {
   min-height: 2.75rem;
   display: inline-flex;
@@ -225,6 +253,13 @@ html {
 .admin-page .btn-primary:focus {
   border-color: var(--admin-accent-dark);
   background: var(--admin-accent-dark);
+}
+
+.admin-page .btn-primary:disabled {
+  border-color: #d8c9bd;
+  background: #eee5db;
+  color: var(--admin-muted);
+  opacity: 1;
 }
 
 .admin-page .btn-default {
@@ -265,6 +300,12 @@ html {
   display: none;
 }
 
+.admin-form-footer {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--admin-border);
+}
+
 #estado-formulario {
   margin: 0;
 }
@@ -289,12 +330,13 @@ html {
   display: grid;
   grid-template-columns: minmax(4rem, 6.5rem) minmax(0, 1fr);
   align-items: start;
-  gap: 0.55rem 1rem;
+  gap: 0.65rem 1rem;
   padding: 1rem 0 0;
   border-top: 1px solid var(--admin-border);
 }
 
 .promotion-photo {
+  grid-row: span 2;
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 0.5rem;
@@ -302,7 +344,17 @@ html {
   object-fit: cover;
 }
 
+.promotion-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
 .promotion-details h3 {
+  min-width: 0;
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
@@ -310,10 +362,11 @@ html {
 }
 
 .promotion-price {
-  margin: 0.35rem 0;
+  margin: 0;
   color: var(--admin-accent-dark);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .promotion-description {
@@ -374,6 +427,10 @@ html {
 }
 
 @media (max-width: 46rem) {
+  .admin-main {
+    padding-top: 1.25rem;
+  }
+
   .admin-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -382,7 +439,17 @@ html {
     grid-template-columns: minmax(4rem, 5rem) minmax(0, 1fr);
   }
 
+  .promotion-photo {
+    grid-row: auto;
+  }
+
   .promotion-item .promotion-actions {
     grid-column: 1 / -1;
+  }
+}
+
+@media (pointer: coarse) {
+  .admin-layout :is(.btn, .form-control, .admin-file) {
+    min-height: 3rem;
   }
 }

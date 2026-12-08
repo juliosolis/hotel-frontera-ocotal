@@ -20,15 +20,16 @@
   </aside>
 
   <div class="admin-workspace">
-    <header class="admin-toolbar">
-      <a class="btn btn-default" href="/es/promociones/" target="_blank" rel="noopener">Ver página pública</a>
-      <form action="/admin/salir" method="post">
-        <button class="btn admin-text-button" type="submit">Cerrar sesión</button>
-      </form>
-    </header>
-
     <main class="admin-main">
-      <h1>Administrar promociones</h1>
+      <header class="admin-toolbar">
+        <h1>Administrar promociones</h1>
+        <div class="admin-toolbar-actions">
+          <a class="btn btn-default" href="/es/promociones/" target="_blank" rel="noopener">Ver página pública</a>
+          <form action="/admin/salir" method="post">
+            <button class="btn admin-text-button" type="submit">Cerrar sesión</button>
+          </form>
+        </div>
+      </header>
       <div class="admin-grid">
         <section class="admin-card" aria-labelledby="titulo-listado">
           <h2 id="titulo-listado">Promociones publicadas</h2>
@@ -39,27 +40,31 @@
         <section class="admin-card" aria-labelledby="titulo-formulario">
           <h2 id="titulo-formulario" tabindex="-1">Nueva promoción</h2>
           <form id="form-promocion" action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
-            <div class="form-group">
-              <label for="titulo">Título (obligatorio)</label>
-              <input class="form-control" id="titulo" name="titulo" maxlength="160" required>
+            <div class="admin-form-row">
+              <div class="form-group">
+                <label for="titulo">Título <span class="admin-required" aria-hidden="true">*</span></label>
+                <input class="form-control" id="titulo" name="titulo" maxlength="160" required>
+              </div>
+              <div class="form-group admin-price-field">
+                <label for="precio">Precio en $ <span class="admin-required" aria-hidden="true">*</span></label>
+                <input class="form-control" id="precio" name="precio" inputmode="decimal" required>
+              </div>
             </div>
             <div class="form-group">
-              <label for="precio">Precio en $ (obligatorio)</label>
-              <input class="form-control admin-price-input" id="precio" name="precio" inputmode="decimal" required>
-            </div>
-            <div class="form-group">
-              <label for="descripcion">Descripción (obligatoria)</label>
+              <label for="descripcion">Descripción <span class="admin-required" aria-hidden="true">*</span></label>
               <textarea class="form-control" id="descripcion" name="descripcion" rows="4" maxlength="4000" required></textarea>
             </div>
             <div class="form-group">
               <label for="imagen">Imagen (opcional)</label>
               <input id="imagen" class="admin-file" name="imagen" type="file" accept="image/jpeg,image/png" aria-describedby="ayuda-imagen">
-              <p id="ayuda-imagen" class="help-block">JPG o PNG horizontal, hasta 5 MiB. Para conservar la imagen, deja el campo vacío.</p>
+              <p id="ayuda-imagen" class="help-block">JPG o PNG horizontal, hasta 5 MiB. <span id="ayuda-imagen-edicion" hidden>Deja el campo vacío para conservar la foto actual.</span></p>
             </div>
-            <p id="estado-formulario" role="status" tabindex="-1"></p>
-            <div class="promotion-actions">
-              <button class="btn btn-primary" type="submit">Guardar promoción</button>
-              <button class="btn btn-default" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+            <div class="admin-form-footer">
+              <p id="estado-formulario" role="status" tabindex="-1"></p>
+              <div class="promotion-actions">
+                <button class="btn btn-primary" type="submit">Guardar promoción</button>
+                <button class="btn btn-default" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+              </div>
             </div>
           </form>
         </section>
