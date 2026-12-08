@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { onRequestPost as enviarContacto } from '../functions/api/contacto.js';
 import { onRequest } from '../functions/admin/_middleware.js';
@@ -10,7 +11,40 @@ import { eliminarPromocion, guardarPromocion, listarPromociones } from '../lib/p
 
 const origin = 'https://hotel-frontera-ocotal.pages.dev';
 
-test('todas las páginas públicas abren reservas sin inicializar el widget', () => {
+test('el widget se muestra al iniciar bien y el error del proveedor se descarta', () => {
+  const script = readFileSync(new URL('../js/reservas.js', import.meta.url), 'utf8');
+  for (const ready of [true, false]) {
+    let observe;
+    let cleared = false;
+    const dialog = { querySelector: () => ({}) };
+    const container = {
+      dataset: {},
+      hasChildNodes: () => true,
+      querySelector: () => ready ? dialog : null,
+      replaceChildren: () => { cleared = true; },
+    };
+    const document = {
+      body: {},
+      head: { append(node) { assert.match(node.src, /nearbybooking\.com\/cdn\/widget\.js$/); } },
+      addEventListener() {},
+      createElement: () => ({ addEventListener() {} }),
+      getElementById: () => container,
+    };
+    const window = {};
+    class MutationObserver {
+      constructor(callback) { observe = callback; }
+      observe() {}
+      disconnect() {}
+    }
+    runInNewContext(script, { document, window, MutationObserver });
+    observe();
+    assert.equal(window.__nby_opciones.cuenta, 74);
+    assert.equal(Object.hasOwn(container.dataset, 'bookingReady'), ready);
+    assert.equal(cleared, !ready);
+  }
+});
+
+test('todas las páginas públicas cargan el widget protegido y conservan el enlace de reservas', () => {
   const publicPages = [
     'es/index.html', 'es/el-hotel.html', 'es/habitaciones.html', 'es/contacto.html',
     'pages/es/promociones/index.html',
@@ -19,6 +53,7 @@ test('todas las páginas públicas abren reservas sin inicializar el widget', ()
   for (const page of publicPages) {
     const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /__nby_opciones|nearby_rel|\/cdn\/widget\.js/, page);
+    assert.match(html, /<script type="module" src="\/js\/reservas\.js"><\/script>/, page);
     const reservationLinks = [...html.matchAll(/<a\b([^>]*)>(?:\s*<i\b[^>]*><\/i>)?\s*RESERVAR\s*<\/a>/gi)];
     assert.ok(reservationLinks.length, page);
     for (const [, attributes] of reservationLinks) assert.match(attributes, /\bhref="\/es\/reservar"/, page);
