@@ -8,7 +8,8 @@ function loginPage(invalid = false) {
     '<title>Acceso a promociones | Hotel Frontera</title>',
     '<link rel="stylesheet" href="/css/bootstrap.min.css">',
     '<link rel="stylesheet" href="/css/admin-promociones.css">',
-    '</head><body><main class="container">',
+    '</head><body class="admin-page admin-access"><main class="admin-card admin-login-card">',
+    '<img class="admin-login-logo" src="/img/logo@2x.png" alt="Hotel Frontera">',
     '<h1>Acceso a promociones</h1>',
     '<form action="/admin/acceso" method="post" class="admin-login">',
     '<div class="form-group">',
@@ -17,7 +18,9 @@ function loginPage(invalid = false) {
     '</div>',
     invalid ? '<p class="text-danger" role="alert">La contraseña es incorrecta.</p>' : '',
     '<button type="submit" class="btn btn-primary">Iniciar sesión</button>',
-    '</form></main></body></html>',
+    '</form></main>',
+    '<footer class="admin-footer"><span>Powered by <a href="https://yuju.nexus/" target="_blank" rel="noopener">YuJu</a></span></footer>',
+    '</body></html>',
   ].join('\n'), { status: invalid ? 401 : 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 

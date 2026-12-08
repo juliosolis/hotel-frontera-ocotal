@@ -56,16 +56,34 @@ async function refresh() {
   listStatus.textContent = promotions.length ? '' : 'Actualmente no hay promociones publicadas.';
   for (const promotion of promotions) {
     const item = document.createElement('li');
-    item.className = 'list-group-item';
-    const label = document.createElement('p');
-    label.textContent = promotion.titulo + ' · $ ' + Number(promotion.precio).toFixed(2);
+    item.className = 'promotion-item';
+    const photo = document.createElement('img');
+    photo.className = 'promotion-photo';
+    photo.src = promotion.img;
+    photo.alt = '';
+    photo.loading = 'lazy';
+
+    const details = document.createElement('div');
+    details.className = 'promotion-details';
+    const title = document.createElement('h3');
+    title.textContent = promotion.titulo;
+    const price = document.createElement('p');
+    price.className = 'promotion-price';
+    price.textContent = '$ ' + Number(promotion.precio).toFixed(2);
+    const description = document.createElement('p');
+    description.className = 'promotion-description';
+    description.textContent = promotion.descripcion;
+    details.append(title, price, description);
+
     const controls = document.createElement('div');
     controls.className = 'promotion-actions';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Acciones de ' + promotion.titulo);
     controls.append(
       action('Editar', 'btn btn-default', () => edit(promotion)),
-      action('Eliminar', 'btn btn-danger', (event) => remove(promotion, event.currentTarget)),
+      action('Eliminar', 'btn admin-delete-button', (event) => remove(promotion, event.currentTarget)),
     );
-    item.append(label, controls);
+    item.append(photo, details, controls);
     list.append(item);
   }
 }

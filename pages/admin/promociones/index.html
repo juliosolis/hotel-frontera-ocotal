@@ -9,45 +9,66 @@
   <link rel="stylesheet" href="/css/admin-promociones.css">
   <script type="module" src="/js/admin-promociones.js"></script>
 </head>
-<body>
-  <main class="container">
-    <h1>Administrar promociones</h1>
-    <p><a href="/es/promociones/" target="_blank" rel="noopener">Ver promociones publicadas</a></p>
-    <form action="/admin/salir" method="post">
-      <button class="btn btn-default" type="submit">Cerrar sesión</button>
-    </form>
-    <div class="row">
-      <section class="col-md-6">
-        <h2 id="titulo-formulario" tabindex="-1">Nueva promoción</h2>
-        <form id="form-promocion" action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
-          <div class="form-group">
-            <label for="titulo">Título (obligatorio)</label>
-            <input class="form-control" id="titulo" name="titulo" maxlength="160" required>
-          </div>
-          <div class="form-group">
-            <label for="precio">Precio en $ (obligatorio)</label>
-            <input class="form-control" id="precio" name="precio" inputmode="decimal" required>
-          </div>
-          <div class="form-group">
-            <label for="descripcion">Descripción (obligatoria)</label>
-            <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="4000" required></textarea>
-          </div>
-          <div class="form-group">
-            <label for="imagen">Imagen (opcional)</label>
-            <input id="imagen" name="imagen" type="file" accept="image/jpeg,image/png" aria-describedby="ayuda-imagen">
-            <p id="ayuda-imagen" class="help-block">JPG o PNG horizontal, hasta 5 MiB. Para conservar la imagen, deje el campo vacío.</p>
-          </div>
-          <p id="estado-formulario" role="status" tabindex="-1"></p>
-          <button class="btn btn-primary" type="submit">Guardar promoción</button>
-          <button class="btn btn-default" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
-        </form>
-      </section>
-      <section class="col-md-6">
-        <h2>Promociones publicadas</h2>
-        <p id="estado-listado" role="status">Cargando promociones…</p>
-        <ul class="list-group" id="lista-admin-promociones"></ul>
-      </section>
-    </div>
-  </main>
+<body class="admin-page admin-layout">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/admin/promociones/">
+      <img src="/img/logo@2x.png" alt="Hotel Frontera">
+    </a>
+    <nav aria-label="Administración del hotel">
+      <a class="admin-nav-link" href="/admin/promociones/" aria-current="page">Promociones</a>
+    </nav>
+  </aside>
+
+  <div class="admin-workspace">
+    <header class="admin-toolbar">
+      <a class="btn btn-default" href="/es/promociones/" target="_blank" rel="noopener">Ver página pública</a>
+      <form action="/admin/salir" method="post">
+        <button class="btn admin-text-button" type="submit">Cerrar sesión</button>
+      </form>
+    </header>
+
+    <main class="admin-main">
+      <h1>Administrar promociones</h1>
+      <div class="admin-grid">
+        <section class="admin-card" aria-labelledby="titulo-listado">
+          <h2 id="titulo-listado">Promociones publicadas</h2>
+          <p id="estado-listado" class="admin-list-status" role="status">Cargando promociones…</p>
+          <ul class="promotion-list" id="lista-admin-promociones"></ul>
+        </section>
+
+        <section class="admin-card" aria-labelledby="titulo-formulario">
+          <h2 id="titulo-formulario" tabindex="-1">Nueva promoción</h2>
+          <form id="form-promocion" action="/admin/api/promociones" method="post" enctype="multipart/form-data" aria-labelledby="titulo-formulario">
+            <div class="form-group">
+              <label for="titulo">Título (obligatorio)</label>
+              <input class="form-control" id="titulo" name="titulo" maxlength="160" required>
+            </div>
+            <div class="form-group">
+              <label for="precio">Precio en $ (obligatorio)</label>
+              <input class="form-control admin-price-input" id="precio" name="precio" inputmode="decimal" required>
+            </div>
+            <div class="form-group">
+              <label for="descripcion">Descripción (obligatoria)</label>
+              <textarea class="form-control" id="descripcion" name="descripcion" rows="4" maxlength="4000" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="imagen">Imagen (opcional)</label>
+              <input id="imagen" class="admin-file" name="imagen" type="file" accept="image/jpeg,image/png" aria-describedby="ayuda-imagen">
+              <p id="ayuda-imagen" class="help-block">JPG o PNG horizontal, hasta 5 MiB. Para conservar la imagen, deja el campo vacío.</p>
+            </div>
+            <p id="estado-formulario" role="status" tabindex="-1"></p>
+            <div class="promotion-actions">
+              <button class="btn btn-primary" type="submit">Guardar promoción</button>
+              <button class="btn btn-default" id="cancelar-edicion" type="button" hidden>Cancelar edición</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="admin-footer">
+      <span>Powered by <a href="https://yuju.nexus/" target="_blank" rel="noopener">YuJu</a></span>
+    </footer>
+  </div>
 </body>
 </html>
