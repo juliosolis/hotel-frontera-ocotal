@@ -133,7 +133,7 @@ test('promociones publican y sustituyen imágenes sin perder datos por una carga
     body.set('titulo', title);
     body.set('precio', '9.50');
     body.set('descripcion', 'Descripción de prueba');
-    if (file) body.set('imagen', file);
+    if (file !== undefined) body.set('imagen', file);
     return guardarPromocion({ env, request: new Request(origin, { method: 'POST', body }) }, id);
   }
   async function list() {
@@ -160,6 +160,8 @@ test('promociones publican y sustituyen imágenes sin perder datos por una carga
   assert.equal((await save(created.id, 'Cambios inválidos', new File(['not an image'], 'fake.png'))).status, 422);
   assert.deepEqual(await list(), [created]);
   assert.equal((await save(created.id, 'Editada')).status, 200);
+  assert.equal((await list())[0].img, created.img);
+  assert.equal((await save(created.id, 'Edición con campo vacío', '')).status, 200);
   assert.equal((await list())[0].img, created.img);
   assert.equal((await save(created.id, 'Foto nueva', image)).status, 200);
   assert.equal(files.has(originalKey), false);

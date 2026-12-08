@@ -107,6 +107,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const id = editing;
   const body = new FormData(form);
+  if (!form.elements.imagen.files.length) body.delete('imagen');
   button.disabled = true;
   cancel.disabled = true;
   list.inert = true;
