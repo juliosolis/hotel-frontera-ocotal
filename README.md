@@ -1,6 +1,6 @@
 # Hotel Frontera en Cloudflare Pages
 
-Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Las cinco páginas públicas cargan el widget NearbyBooking de la cuenta 74. Si falla el inicializador, el selector de fechas abre en un diálogo desde `/es/reservar`.
+Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Los enlaces `/es/reservar` abren directamente el motor de reservas de NearbyBooking de la cuenta 74.
 
 ## Desarrollo
 
