@@ -23,7 +23,7 @@ test('el visor de promociones publica las imágenes que usa para sus controles',
   }
 });
 
-test('todas las páginas públicas conservan sus enlaces directos de reservas sin el widget anterior', () => {
+test('el widget de NearbyBooking está conectado a los enlaces de reservas y estos conservan su respaldo', () => {
   const publicPages = [
     'es/index.html', 'es/el-hotel.html', 'es/habitaciones.html', 'es/contacto.html',
     'pages/es/promociones/index.html',
@@ -32,12 +32,24 @@ test('todas las páginas públicas conservan sus enlaces directos de reservas si
   for (const page of publicPages) {
     const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
     assert.doesNotMatch(html, /__nby_opciones|nearby_rel|\/cdn\/widget\.js|\/js\/reservas\.js/, page);
+    assert.equal([...html.matchAll(/id="reservas-hotel"/g)].length, 1, page);
+    const widgets = [...html.matchAll(/<script\b([^>]*\bsrc="https:\/\/www\.nearbybooking\.com\/widget\.js"[^>]*)>/g)];
+    assert.equal(widgets.length, 1, page);
+    const [, embed] = widgets[0];
+    assert.match(embed, /\bdata-rel-hotel="hotel-frontera-ocotal"/, page);
+    assert.match(embed, /\bdata-rel-name="Hotel Frontera Ocotal"/, page);
+    assert.match(embed, /\bdata-rel-language="es"/, page);
+    assert.match(embed, /\bdata-rel-target="reservas-hotel"/, page);
+    assert.match(embed, /\sdefer\s*$/, page);
     const reservationLinks = [...html.matchAll(/<a\b([^>]*)>(?:\s*<i\b[^>]*><\/i>)?\s*RESERVAR\s*<\/a>/gi)];
     assert.ok(reservationLinks.length, page);
-    for (const [, attributes] of reservationLinks) assert.match(attributes, /\bhref="\/es\/reservar"/, page);
+    for (const [, attributes] of reservationLinks) {
+      assert.match(attributes, /\bhref="\/es\/reservar"/, page);
+      assert.match(attributes, /\bdata-rel-open="reservas-hotel"/, page);
+    }
     if (page === 'pages/es/promociones/index.html') {
       assert.equal(reservationLinks.length, 1);
-      assert.match(html, /<template id="plantilla-promocion">[\s\S]*?<\/h2>[\s\S]*?<footer class="promotion-footer">\s*<p class="promotion-price"><\/p>\s*<a class="promotion-booking" href="\/es\/reservar">Reservar<\/a>/);
+      assert.match(html, /<template id="plantilla-promocion">[\s\S]*?<\/h2>[\s\S]*?<footer class="promotion-footer">\s*<p class="promotion-price"><\/p>\s*<a class="promotion-booking"[^>]*>Reservar<\/a>/);
     }
   }
 

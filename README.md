@@ -1,6 +1,6 @@
 # Hotel Frontera en Cloudflare Pages
 
-Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Los enlaces `/es/reservar` abren directamente el motor de reservas de NearbyBooking de la cuenta 74.
+Pages publica el sitio HTML y ejecuta en JavaScript el formulario de contacto y las promociones. Las páginas públicas incluyen el widget de NearbyBooking para Hotel Frontera Ocotal. Los enlaces `/es/reservar` abren directamente el motor de la cuenta 74 cuando el widget no está disponible.
 
 ## Desarrollo
 

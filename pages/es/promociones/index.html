@@ -87,7 +87,7 @@
                     </div>
                     <footer class="promotion-footer">
                         <p class="promotion-price"></p>
-                        <a class="promotion-booking" href="/es/reservar">Reservar</a>
+                        <a class="promotion-booking" href="/es/reservar" data-rel-open="reservas-hotel">Reservar</a>
                     </footer>
                 </article>
             </template>
@@ -164,5 +164,14 @@
 <script src="/js/main.js"></script>
 <script src="/js/lightbox.min.js"></script>
 <script type="module" src="/js/promociones.js"></script>
+<div id="reservas-hotel"></div>
+<script
+    src="https://www.nearbybooking.com/widget.js"
+    data-rel-hotel="hotel-frontera-ocotal"
+    data-rel-name="Hotel Frontera Ocotal"
+    data-rel-language="es"
+    data-rel-target="reservas-hotel"
+    defer
+></script>
 </body>
 </html>

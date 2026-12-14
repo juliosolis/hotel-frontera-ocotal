@@ -63,13 +63,13 @@
                                     <li><a href="habitaciones.html">HABITACIONES</a></li>
                                     <li><a href="/es/promociones">PROMOCIONES</a></li>
                                     <li class="active"><a href="contacto.html">CONTACTO</a></li>
-                                    <li class="visible-xs-block visible-sm-block"><a href="/es/reservar">RESERVAR</a></li>
+                                    <li class="visible-xs-block visible-sm-block"><a href="/es/reservar" data-rel-open="reservas-hotel">RESERVAR</a></li>
                                 </ul>
                             </nav>
                         </div>
                         <div class="pull-right">
                             <div class="button-style-1 margint45">
-                                <a href="/es/reservar"><i class="fa fa-calendar" aria-hidden="true"></i>RESERVAR</a>
+                                <a href="/es/reservar" data-rel-open="reservas-hotel"><i class="fa fa-calendar" aria-hidden="true"></i>RESERVAR</a>
                             </div>
                         </div>
                     </div>
@@ -195,5 +195,14 @@
 <script src="../js/jquery.parallax-1.1.3.js"></script>
 <script src="../js/main.js"></script>
 <script type="module" src="/js/contacto.js?v=2"></script>
+<div id="reservas-hotel"></div>
+<script
+    src="https://www.nearbybooking.com/widget.js"
+    data-rel-hotel="hotel-frontera-ocotal"
+    data-rel-name="Hotel Frontera Ocotal"
+    data-rel-language="es"
+    data-rel-target="reservas-hotel"
+    defer
+></script>
 </body>
 </html>
