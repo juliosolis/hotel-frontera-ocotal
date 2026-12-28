@@ -12,7 +12,8 @@ function notify(message, type) {
 async function startVerification() {
   const response = await fetch(form.action);
   if (!response.ok) throw new Error();
-  const { siteKey } = await response.json();
+  const { siteKey, canSend } = await response.json();
+  if (!canSend) return;
   if (!siteKey) throw new Error();
 
   const script = document.createElement('script');
@@ -23,6 +24,8 @@ async function startVerification() {
     document.head.append(script);
   });
   widget = turnstile.render('#verificacion-contacto', { sitekey: siteKey, action: 'contacto' });
+  status.textContent = '';
+  form.hidden = false;
 }
 
 startVerification().catch(() => {

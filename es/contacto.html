@@ -9,7 +9,7 @@
     <meta charset="utf-8">
 <title>Contacto | Hotel Frontera en Ocotal Nicaragua</title>
 <meta name="description" content="Comuníquese con Hotel Frontera en Ocotal para información, ubicación y consultas sobre su estadía.">
-<link rel="canonical" href="https://hotelfronteraocotal.com/es/contacto.html">
+<link rel="canonical" href="https://www.hotelfronteraocotal.com/es/contacto">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <!-- CSS FILES -->
@@ -114,15 +114,16 @@
                         <iframe title="Ubicación de Hotel Frontera en Ocotal" loading="lazy" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3877.373469896444!2d-86.48127168460302!3d13.635031390423102!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f6e1bbfe4fdd3dd%3A0xff8d392168c6a781!2sHotel%20Frontera!5e0!3m2!1ses-419!2sni!4v1571963370908!5m2!1ses-419!2sni" width="100%" height="300" frameborder="0" style="border:0;" allowfullscreen="" data-track="map_view"></iframe>
                     </div>
                     <div class="contact-form"><!-- Contact Form -->
-                        <form action="/api/contacto" method="post" id="formulario-contacto">
-                            <div id="mensaje" role="status" tabindex="-1"></div>
+                        <div id="mensaje" role="status" tabindex="-1">
+                            <a href="mailto:hotelfronterasa@yahoo.com">Escribir a hotelfronterasa@yahoo.com</a>
+                        </div>
+                        <form action="/api/contacto" method="post" id="formulario-contacto" hidden>
 
                             <label class="sr-only" for="nombre">Nombre</label><input id="nombre" required class="reset" type="text" placeholder="Nombre" name="nombre" maxlength="120" autocomplete="name">
                             <label class="sr-only" for="asunto">Asunto</label><input id="asunto" required class="reset" type="text" placeholder="Asunto" name="asunto" maxlength="160">
                             <label class="sr-only" for="email">E-Mail</label><input id="email" required class="reset" type="email" placeholder="E-Mail" name="email" maxlength="254" autocomplete="email">
                             <label class="sr-only" for="consulta">Mensaje</label><textarea id="consulta" required class="reset" placeholder="Mensaje" name="mensaje" rows="5" maxlength="4000"></textarea>
                             <div id="verificacion-contacto"></div>
-                            <noscript><p>Para enviar su consulta, active JavaScript o use los teléfonos y el correo del hotel.</p></noscript>
                             <input class="boton pull-right margint10 marginb40" type="submit" value="Enviar" data-track="contact_submit">
                         </form>
                     </div>
@@ -194,7 +195,7 @@
 <script src="../js/jquery.prettyPhoto.js"></script>
 <script src="../js/jquery.parallax-1.1.3.js"></script>
 <script src="../js/main.js"></script>
-<script type="module" src="/js/contacto.js?v=2"></script>
+<script type="module" src="/js/contacto.js?v=3"></script>
 <div id="reservas-hotel"></div>
 <script
     src="https://www.nearbybooking.com/widget.js"

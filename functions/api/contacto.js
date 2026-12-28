@@ -5,8 +5,12 @@ function reply(msg, status = 200) {
   return Response.json({ success: status === 200, msg }, { status });
 }
 
+function mailConfigured(env) {
+  return Boolean(env.TURNSTILE_SECRET && env.MAILGUN_API_KEY && env.MAILGUN_DOMAIN && env.MAILGUN_FROM);
+}
+
 export function onRequestGet({ env }) {
-  return Response.json({ siteKey: env.TURNSTILE_SITE_KEY || null }, {
+  return Response.json({ siteKey: env.TURNSTILE_SITE_KEY || null, canSend: mailConfigured(env) }, {
     headers: { 'Cache-Control': 'no-store' },
   });
 }
@@ -31,7 +35,7 @@ export async function onRequestPost({ request, env }) {
 
   const { TURNSTILE_SECRET, MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_FROM, MAILGUN_REGION } = env;
   const unavailable = 'No fue posible enviar el mensaje. Intente de nuevo.';
-  if (!TURNSTILE_SECRET || !MAILGUN_API_KEY || !MAILGUN_DOMAIN || !MAILGUN_FROM) {
+  if (!mailConfigured(env)) {
     return reply(unavailable, 503);
   }
 

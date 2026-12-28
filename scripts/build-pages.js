@@ -23,5 +23,8 @@ for (const entry of [
     },
   });
 }
+for (const entry of ['robots.txt', 'sitemap.xml']) {
+  await cp(resolve(root, entry), resolve(output, entry));
+}
 await cp(resolve(root, 'pages'), output, { recursive: true });
 console.log('Cloudflare Pages assets built in .pages-assets');
