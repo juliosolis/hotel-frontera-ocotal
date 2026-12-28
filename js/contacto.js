@@ -6,15 +6,14 @@ let widget;
 function notify(message, type) {
   status.className = 'alert alert-' + type;
   status.textContent = message;
-  if (type === 'danger') status.focus();
+  status.focus();
 }
 
 async function startVerification() {
   const response = await fetch(form.action);
   if (!response.ok) throw new Error();
   const { siteKey, canSend } = await response.json();
-  if (!canSend) return;
-  if (!siteKey) throw new Error();
+  if (!canSend || !siteKey) throw new Error();
 
   const script = document.createElement('script');
   script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -23,23 +22,25 @@ async function startVerification() {
     script.onerror = reject;
     document.head.append(script);
   });
-  widget = turnstile.render('#verificacion-contacto', { sitekey: siteKey, action: 'contacto' });
-  status.textContent = '';
-  form.hidden = false;
+  widget = turnstile.render('#verificacion-contacto', { sitekey: siteKey, action: 'contacto', size: 'flexible' });
+  button.disabled = false;
 }
 
 startVerification().catch(() => {
-  notify('El formulario no está disponible. Puede llamar al hotel o escribirle por correo.', 'danger');
+  document.querySelector('#contacto-alternativo').hidden = false;
 });
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (button.disabled) return;
   if (widget === undefined || !turnstile.getResponse(widget)) {
     notify('Complete la verificación para enviar su mensaje.', 'danger');
     return;
   }
 
   const body = new FormData(form);
+  status.textContent = '';
+  status.className = '';
   button.disabled = true;
   button.value = 'Enviando…';
   try {
@@ -56,6 +57,6 @@ form.addEventListener('submit', async (event) => {
   } finally {
     turnstile.reset(widget);
     button.disabled = false;
-    button.value = 'Enviar';
+    button.value = 'Enviar mensaje';
   }
 });
