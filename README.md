@@ -14,8 +14,23 @@ Con Node.js 24, ejecute `npm ci`, `npm test` y `npm run build`. `npm run dev` in
 | `IMAGES` | Binding al espacio de nombres Workers KV de fotos de promociones. Use un espacio de nombres separado para Preview. |
 | `ADMIN_AUTH` | Secreto cifrado de Pages con un JSON que contiene `key` y `proof`. Usar una clave aleatoria de 32 bytes en hexadecimal y una contraseña aleatoria de 32 bytes en base64url. `proof` es el HMAC-SHA-256 en hexadecimal de `password:` seguido de la contraseña, usando la clave en bytes. |
 | `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | Claves del widget habilitado en el hostname del sitio. Guardar el secreto como variable cifrada. |
-| `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` y `MAILGUN_REGION` | Clave de envío cifrada, dominio verificado, remitente autorizado y región US o EU. |
-| `CONTACT_RECIPIENT` | Destinatario opcional por entorno. Para una prueba, use un buzón autorizado y quite la variable al terminar para devolver los mensajes al correo del hotel. |
+| `NEARBYBOOKING_CONTACT_URL` | URL completa del endpoint de contacto de NearbyBooking. Use HTTPS en producción. |
+| `NEARBYBOOKING_API_KEY` | Llave de la integración del hotel. Guárdela como secreto de Pages o en `.dev.vars` para pruebas locales. |
+
+### Contacto con NearbyBooking
+
+Pages valida Turnstile y envía un `POST` al endpoint configurado con `Authorization: Bearer <llave>` y `Content-Type: application/json`. La llave identifica al hotel. El sitio envía únicamente estos campos.
+
+```json
+{
+  "name": "Ana Pérez",
+  "email": "ana@example.com",
+  "subject": "Disponibilidad",
+  "message": "¿Tienen una habitación doble para el sábado?"
+}
+```
+
+NearbyBooking responde con HTTP 201 y un JSON con `message` después de guardar la consulta. El formulario conserva los datos si falla el envío. Para probar en local use las [claves de prueba de Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) y configure `NEARBYBOOKING_CONTACT_URL` con `http://nearbybooking.test/api/v1/hotels/hotel-nearby/contact`. Para producción use la URL HTTPS del hotel y su propia llave.
 
 El acceso del personal está en `/admin/promociones/`. Use una contraseña generada para cada entorno, compártala solo con los editores y manténgala fuera del repositorio. Al rotar `ADMIN_AUTH` con una clave nueva, las sesiones anteriores dejan de ser válidas.
 
@@ -29,7 +44,7 @@ Los CNAME de la raíz y de `www` apuntan a `hotel-frontera-ocotal.pages.dev` con
 
 Para verificar la redirección, ejecute `curl -i "https://hotelfronteraocotal.com/es/promociones/?prueba=1"`. La respuesta debe incluir el estado 301 y la cabecera `Location: https://www.hotelfronteraocotal.com/es/promociones/?prueba=1`. Compruebe también las páginas del sitemap, el acceso a `/admin/promociones/` y la reserva en NearbyBooking.
 
-Cuando el envío de correo está deshabilitado, Contacto muestra el teléfono y el enlace de correo del hotel. Compruebe el campo `canSend` de `/api/contacto` antes de probar el formulario.
+Contacto muestra siempre el formulario, el teléfono y el enlace de correo del hotel. El botón de envío se habilita cuando `/api/contacto` devuelve `canSend: true` y carga Turnstile.
 
 ### Volver a GoDaddy como proveedor DNS
 

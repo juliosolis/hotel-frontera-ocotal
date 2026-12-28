@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { onRequestPost as enviarContacto } from '../functions/api/contacto.js';
+import { onRequestGet as verContacto, onRequestPost as enviarContacto } from '../functions/api/contacto.js';
 import { onRequest } from '../functions/admin/_middleware.js';
 import { onRequestGet as verAcceso, onRequestPost as iniciarSesion } from '../functions/admin/acceso.js';
 import { onRequestPost as cerrarSesion } from '../functions/admin/salir.js';
@@ -63,11 +63,17 @@ test('el widget de NearbyBooking está conectado a los enlaces de reservas y est
   assert.deepEqual(JSON.parse(url.searchParams.get('op')), { cuenta: 74, idioma: 'es', canal: 1 });
 });
 
-test('contacto valida antes de enviar y distingue aceptación de fallo del proveedor', async (t) => {
+test('contacto valida Turnstile y requiere confirmación explícita de NearbyBooking', async (t) => {
   const env = {
-    TURNSTILE_SECRET: 'test', MAILGUN_API_KEY: 'test', MAILGUN_DOMAIN: 'mail.example.com',
-    MAILGUN_FROM: 'Hotel Frontera <web@mail.example.com>',
+    TURNSTILE_SITE_KEY: 'publica', TURNSTILE_SECRET: 'privada',
+    NEARBYBOOKING_CONTACT_URL: 'https://api.example.com/contacto',
+    NEARBYBOOKING_API_KEY: 'llave-de-prueba',
   };
+  assert.deepEqual(await verContacto({ env }).json(), { siteKey: 'publica', canSend: true });
+  assert.equal((await verContacto({ env: { ...env, NEARBYBOOKING_API_KEY: '' } }).json()).canSend, false);
+  const localEnv = { ...env, NEARBYBOOKING_CONTACT_URL: 'http://nearbybooking.test/api/v1/hotels/hotel-nearby/contact' };
+  assert.equal((await verContacto({ env: localEnv, request: new Request(origin) }).json()).canSend, false);
+  assert.equal((await verContacto({ env: localEnv, request: new Request('http://localhost:8790') }).json()).canSend, true);
   function submit(overrides = {}) {
     const body = new URLSearchParams({
       nombre: 'Prueba', email: 'test@example.com', asunto: 'Consulta', mensaje: 'Mensaje de prueba',
@@ -77,25 +83,37 @@ test('contacto valida antes de enviar y distingue aceptación de fallo del prove
   }
 
   let hostname = 'elsewhere.example';
-  let mailStatus = 200;
-  let destination = 'hotelfronterasa@yahoo.com';
+  let provider = () => Response.json({ message: 'El hotel recibió tu mensaje.' }, { status: 201 });
   const network = t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url.includes('siteverify')) return Response.json({ success: true, hostname, action: 'contacto' });
-    assert.equal(options.body.get('to'), destination);
-    assert.equal(options.body.get('h:Reply-To'), 'test@example.com');
-    return new Response(null, { status: mailStatus });
+    assert.equal(url, env.NEARBYBOOKING_CONTACT_URL);
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers.Authorization, 'Bearer llave-de-prueba');
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    assert.deepEqual(JSON.parse(options.body), {
+      name: 'Prueba', email: 'test@example.com', subject: 'Consulta', message: 'Mensaje de prueba',
+    });
+    return provider();
   });
   assert.equal((await submit({ email: 'invalid' })).status, 422);
   assert.equal(network.mock.callCount(), 0);
   assert.equal((await submit()).status, 422);
   assert.equal(network.mock.callCount(), 1);
   hostname = new URL(origin).hostname;
-  assert.equal((await submit()).status, 200);
-  env.CONTACT_RECIPIENT = 'demo@example.com';
-  destination = 'demo@example.com';
-  assert.equal((await submit()).status, 200);
-  mailStatus = 503;
-  assert.equal((await submit()).status, 502);
+  const accepted = await submit();
+  assert.equal(accepted.status, 200);
+  assert.deepEqual(await accepted.json(), {
+    success: true, msg: 'Hemos recibido su mensaje. Pronto nos pondremos en contacto con usted.',
+  });
+  for (const response of [
+    Response.json({ message: 'Error' }, { status: 422 }), Response.json({}, { status: 201 }),
+    new Response('Error', { status: 201 }),
+  ]) {
+    provider = () => response;
+    const rejected = await submit();
+    assert.equal(rejected.status, 502);
+    assert.equal((await rejected.json()).success, false);
+  }
 });
 
 test('promociones publican y sustituyen imágenes sin perder datos por una carga inválida', async () => {
