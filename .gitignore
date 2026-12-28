@@ -1,7 +1,6 @@
 /.idea
 /vendor
 /settings.php
-/reportes/
 /node_modules/
 /.pages-assets/
 /.wrangler/

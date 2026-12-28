@@ -48,7 +48,7 @@ Contacto muestra siempre el formulario, el teléfono y el enlace de correo del h
 
 ### Volver a GoDaddy como proveedor DNS
 
-1. Consulte el respaldo local de la zona en `reportes/`. Compruebe en GoDaddy el CNAME de `www` hacia Pages, los registros de correo con sus prioridades y los demás alias. El registro de FTP depende del servidor anterior.
+1. Consulte el respaldo de la zona en `Docs/Hotel Frontera Ocotal/reportes/GoDaddy-hotelfronteraocotal.com-dns.csv` dentro de la carpeta de documentos de YuJu. Compruebe en GoDaddy el CNAME de `www` hacia Pages, los registros de correo con sus prioridades y los demás alias. El registro de FTP depende del servidor anterior.
 2. Revise el reenvío de la raíz a `https://www.hotelfronteraocotal.com`. El reenvío anterior de GoDaddy devolvía 404 en rutas internas sin `www`.
 3. Si se activó DNSSEC, retire el registro DS de Cloudflare en el registrador y espere a que expire en las cachés. Después seleccione los servidores predeterminados de GoDaddy. El par original era `ns47.domaincontrol.com` y `ns48.domaincontrol.com`. Verifique la zona en ambos servidores asignados.
 4. Compruebe la delegación pública, los registros MX y el acceso por HTTPS a `www`. Mantenga el dominio personalizado de Pages para que el sitio siga funcionando.
