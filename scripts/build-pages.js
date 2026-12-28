@@ -10,7 +10,7 @@ const assetName = /\.(?:css|html|js|jpe?g|png|gif|webp|svg|woff2?|ttf|eot)(?:@v=
 await rm(output, { recursive: true, force: true });
 await mkdir(resolve(output, 'es'), { recursive: true });
 for (const entry of [
-  'index.html', 'css', 'img', 'js', 'temp',
+  'index.html', 'css', 'img', 'js',
   'es/index.html', 'es/el-hotel.html', 'es/habitaciones.html', 'es/contacto.html',
 ]) {
   await cp(resolve(root, entry), resolve(output, entry), {

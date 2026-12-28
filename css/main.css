@@ -1171,7 +1171,7 @@ button:focus-visible {
 }
 
 .parallax-one {
-    background: url('../temp/parallax.webp');
+    background: url('../img/parallax.webp');
     height: 380px;
     padding: 100px 0;
 }
@@ -1387,7 +1387,7 @@ ul.footer-links li i {
 
 
 .breadcrumb-1 {
-    background: url(../temp/breadcrumb-1.webp) no-repeat fixed;
+    background: url(../img/breadcrumb-1.webp) no-repeat fixed;
     background-size: cover;
 
 }
@@ -1633,7 +1633,7 @@ table tr.table-products-list {
 /*-----------------------------------------------------------------------------------*/
 
 .quick-reservation-container {
-    background: url(../temp/quick-reservation.webp);
+    background: url(../img/quick-reservation.webp);
     padding: 7px;
     margin-bottom: 60px;
 }
@@ -2143,7 +2143,7 @@ ul.tabbed-area li.active a {
 /*-----------------------------------------------------------------------------------*/
 
 #under-construction-page {
-    background: url(../temp/slider-2.webp) !important;
+    background: url(../img/slider-2.webp) !important;
     height: 100%;
 }
 
