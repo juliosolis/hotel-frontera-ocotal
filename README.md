@@ -21,6 +21,23 @@ El acceso del personal está en `/admin/promociones/`. Use una contraseña gener
 
 Use fecha de compatibilidad `2026-12-08`. Genere los assets y publique con `npm run deploy`. Para ensayar con recursos separados, configure los bindings de Preview y despliegue con `npx wrangler pages deploy .pages-assets --project-name hotel-frontera-ocotal --branch qa`. Turnstile debe reconocer el hostname donde se pruebe.
 
+## Producción y DNS
+
+GoDaddy mantiene el registro de `hotelfronteraocotal.com` y Cloudflare administra su DNS. El dominio público de Pages es `www.hotelfronteraocotal.com`. La zona de Cloudflare usa `davina.ns.cloudflare.com` y `kyree.ns.cloudflare.com`.
+
+Los CNAME de la raíz y de `www` apuntan a `hotel-frontera-ocotal.pages.dev` con proxy activo. La regla [Hotel Frontera | raiz a www HTTPS](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-root-to-www/) aplica un 301 solo a la raíz, conserva la ruta y los parámetros y dirige al visitante a `https://www.hotelfronteraocotal.com`.
+
+Para verificar la redirección, ejecute `curl -i "https://hotelfronteraocotal.com/es/promociones/?prueba=1"`. La respuesta debe incluir el estado 301 y la cabecera `Location: https://www.hotelfronteraocotal.com/es/promociones/?prueba=1`. Compruebe también las páginas del sitemap, el acceso a `/admin/promociones/` y la reserva en NearbyBooking.
+
+Cuando el envío de correo está deshabilitado, Contacto muestra el teléfono y el enlace de correo del hotel. Compruebe el campo `canSend` de `/api/contacto` antes de probar el formulario.
+
+### Volver a GoDaddy como proveedor DNS
+
+1. Consulte el respaldo local de la zona en `reportes/`. Compruebe en GoDaddy el CNAME de `www` hacia Pages, los registros de correo con sus prioridades y los demás alias. El registro de FTP depende del servidor anterior.
+2. Revise el reenvío de la raíz a `https://www.hotelfronteraocotal.com`. El reenvío anterior de GoDaddy devolvía 404 en rutas internas sin `www`.
+3. Si se activó DNSSEC, retire el registro DS de Cloudflare en el registrador y espere a que expire en las cachés. Después seleccione los servidores predeterminados de GoDaddy. El par original era `ns47.domaincontrol.com` y `ns48.domaincontrol.com`. Verifique la zona en ambos servidores asignados.
+4. Compruebe la delegación pública, los registros MX y el acceso por HTTPS a `www`. Mantenga el dominio personalizado de Pages para que el sitio siga funcionando.
+
 ## Importación y corte
 
 1. Ejecute `node scripts/exportar-promociones.js` mientras esté accesible el sitio actual. Se generan el SQL, las imágenes y el manifiesto en `.wrangler/legacy-import`.
