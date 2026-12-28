@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../css/bootstrap.min.css">
 <link rel="stylesheet" href="../css/flexslider.css">
 <link rel="stylesheet" href="../css/prettyPhoto.css">
-<link rel="stylesheet" href="../css/main.css">
+<link rel="stylesheet" href="../css/main.css?v=contacto-6">
 <link rel="stylesheet" href="../css/2035.responsive.css">
 <!-- Google Analytics (configuración existente) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-151434276-1"></script>
@@ -134,9 +134,12 @@
                             </div>
                             <div class="contact-actions contact-wide">
                                 <div id="verificacion-contacto"></div>
-                                <input type="submit" value="Enviar mensaje" data-track="contact_submit" disabled>
+                                <button type="submit" data-track="contact_submit" disabled>Enviar mensaje</button>
                             </div>
-                            <div id="mensaje" class="contact-wide" role="status" tabindex="-1"></div>
+                            <div id="mensaje" class="contact-wide alert" hidden>
+                                <span role="status" tabindex="-1"></span>
+                                <button type="button" aria-label="Cerrar aviso"><i class="fa fa-times" aria-hidden="true"></i></button>
+                            </div>
                             <p id="contacto-alternativo" class="contact-wide" hidden>
                                 El envío está temporalmente deshabilitado. Puede escribir a
                                 <a href="mailto:hotelfronterasa@yahoo.com">hotelfronterasa@yahoo.com</a>.
@@ -211,7 +214,7 @@
 <script src="../js/jquery.prettyPhoto.js"></script>
 <script src="../js/jquery.parallax-1.1.3.js"></script>
 <script src="../js/main.js"></script>
-<script type="module" src="/js/contacto.js?v=5"></script>
+<script type="module" src="/js/contacto.js?v=6"></script>
 <div id="reservas-hotel"></div>
 <script
     src="https://www.nearbybooking.com/widget.js"
